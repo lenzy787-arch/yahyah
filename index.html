@@ -175,7 +175,7 @@ details.own{margin-top:12px;font-size:12px;color:var(--mu)}details.own summary{c
     <button class="btn sec" id="imgBtn" type="button" style="width:100%;margin-bottom:6px">Choose image</button>
     <div id="imgName" style="font-size:11px;color:var(--mu);margin-bottom:8px;word-break:break-all"></div>
     <button class="btn sec" id="clearImg" type="button" style="width:100%;margin-bottom:10px;display:none">Clear image</button>
-    <p class="sub">Drag the blue squares to crop or resize the canvas. The image keeps its original colors in the next steps.</p>
+    <p class="sub">Drag the blue squares to crop or resize the canvas. In Style &amp; Export you can keep the image’s original colors or turn them off to apply a full gradient to the whole art.</p>
    </div>
   </section>
 
@@ -188,7 +188,7 @@ details.own{margin-top:12px;font-size:12px;color:var(--mu)}details.own summary{c
    <div class="imgOnly hid"><h3>IMAGE COLORS</h3>
    <div class="chk"><input type="checkbox" id="origCol2" checked> Keep original colors</div>
    <label><span class="row"><span>Brighten dark colors</span><span id="boostV2">0</span></span></label>
-   <input type="range" id="boost2" min="0" max="100" value="0"><p class="sub hid" id="origNote" style="margin-top:8px">Original colors are on, so the gradient below is ignored. Turn them off to use a gradient.</p></div>
+   <input type="range" id="boost2" min="0" max="100" value="0"><p class="sub hid" id="origNote" style="margin-top:8px">Original colors are ON — the gradient below is ignored until you turn this off. Uncheck to apply a full gradient to the whole art.</p></div>
    
    <label>Presets</label>
    <select id="gpre"><option value="">Custom</option><option value="#5d21ff,#00d4ff">Neon Blue</option><option value="#5d21ff,#ff2fa0">Purple Pink</option><option value="#ff5f6d,#ffc371">Sunset</option><option value="#2193b0,#6dd5ed">Ocean</option><option value="#ff0000,#ffd000">Fire</option><option value="#00b09b,#96c93d">Mint</option><option value="#ffffff,#7aa7ff">Ice</option></select>
@@ -229,7 +229,7 @@ details.own{margin-top:12px;font-size:12px;color:var(--mu)}details.own summary{c
     <input type="text" id="copyName" value="Ethone" placeholder="Your name">
     <button class="btn sec" id="applyBorder" type="button" style="width:100%;margin-top:6px">Apply border</button>
     <button class="btn sec" id="clearEdits" type="button" style="width:100%;margin-top:8px">Reset to original</button>
-    <p style="font-size:11px;color:var(--mu);margin:8px 0 0">Drag on the art to select characters, then pick a color and it applies instantly. Click to place the cursor and type. Shift+arrows extend the selection, Delete clears it, Esc deselects.</p>
+    <p style="font-size:11px;color:var(--mu);margin:8px 0 0">Click to place the cursor (thin bar), type to insert. Backspace / Delete shift characters left like a normal editor. Drag to select → color applies instantly. Shift+arrows extend selection, Esc deselects.</p>
    </div>
   </section>
   <section id="s2" class="hid">
@@ -243,9 +243,9 @@ details.own{margin-top:12px;font-size:12px;color:var(--mu)}details.own summary{c
    <label><span class="row"><span>Contrast</span><span id="coV">0</span></span></label>
    <input type="range" id="co" min="-100" max="100" value="0">
    <label>Dithering</label>
-   <select id="dith"><option value="none">None</option><option value="fs">Floyd–Steinberg</option><option value="atk">Atkinson</option><option value="bayer">Ordered (Bayer)</option></select>
-   <label>Blank dot character</label>
-   <select id="blank"><option value="2800">⠀ Empty braille (U+2800)</option><option value="2801">⠁ Single dot (visible blank)</option><option value="0020">Space</option></select>
+   <select id="dith"><option value="none">None</option><option value="fs">Floyd–Steinberg</option><option value="bayer">Ordered (Bayer)</option></select>
+   <!-- blank always uses empty braille; removed rarely-used options -->
+   <select id="blank" class="hid"><option value="2800" selected>⠀ Empty braille</option></select>
    <div class="imgOnly hid"><h3>IMAGE COLORS</h3>
    <div class="chk"><input type="checkbox" id="origCol" checked> Keep original colors</div>
    <label><span class="row"><span>Brighten dark colors</span><span id="boostV">0</span></span></label>
@@ -253,18 +253,17 @@ details.own{margin-top:12px;font-size:12px;color:var(--mu)}details.own summary{c
    <h3>OPTIONS</h3>
    <div class="chk"><input type="checkbox" id="inv" checked> Inverted mode</div>
    <div class="chk"><input type="checkbox" id="trim"> Trim empty margins</div>
-   <div class="chk"><input type="checkbox" id="flipx"> Flip horizontally</div>
-   <div class="chk"><input type="checkbox" id="flipy"> Flip vertically</div>
    <div class="chk"><input type="checkbox" id="trail" checked> Trim trailing blanks per line</div>
-   <label>Border</label>
-   <select id="border"><option value="0">None</option><option value="1">Padding 1 char</option><option value="2">Padding 2 chars</option></select>
+   <!-- Removed: flip x/y and ASCII-step border padding (rarely used; borders live in Style step) -->
+   <input type="checkbox" id="flipx" class="hid">
+   <input type="checkbox" id="flipy" class="hid">
+   <select id="border" class="hid"><option value="0" selected>None</option></select>
    <h3>PREVIEW</h3>
    <label><span class="row"><span>Preview size</span><span id="fsV">12</span></span></label>
    <input type="range" id="fs" min="3" max="30" value="12">
-   <label>Preview mode</label>
-   <select id="pmode"><option value="canvas">Smooth dots (recommended)</option><option value="text">Raw text</option></select>
+   <select id="pmode" class="hid"><option value="canvas" selected>Smooth dots</option></select>
    <label>Preview colors</label>
-   <select id="theme"><option value="bw">White on black</option><option value="wb">Black on white</option><option value="gr">Green terminal</option><option value="am">Amber</option></select>
+   <select id="theme"><option value="bw">White on black</option><option value="gr">Green terminal</option><option value="am">Amber</option></select>
   </section>
  </div>
  <div class="foot">
@@ -516,7 +515,13 @@ function eachSel(fn){const b=selBox();if(!b)return;for(let y=b.y0;y<=b.y1;y++)fo
 function colorFor(x,y,ch,mx,my){
   const ov=ovr.get(x+','+y);if(ov)return ov;
   const ed=isEditAt(x,y,ch);
-  if(!ed&&origOn()){const c=origAt(x-ox,y-oy);if(c)return adj(c).map(Math.round)}
+  if(!ed&&origOn()){
+    const c=origAt(x-ox,y-oy);
+    // If the preset/image has a color use it; if it has no color (null) keep solid white
+    // instead of silently switching to the gradient. This stops white text turning into gradient.
+    if(c) return adj(c).map(Math.round);
+    return [255,255,255];
+  }
   if(ed&&!$('editGrad').checked)return h2r($('editCol').value);
   return gcol(x,y,mx,my);
 }
@@ -577,8 +582,16 @@ function tfx(){
 }
 function grad(){
   if(step!==3)return;
-  const go2=origOn();$('gradControls').classList.toggle('hid',go2);$('styleSub').textContent=go2?'This preset keeps its own colors — no gradient needed.':'Pick a start and end color, then export .tfx.';
+  // Always show gradient controls. Original colors are optional overlay.
+  const go2=origOn();
+  $('gradControls').classList.remove('hid');
+  $('styleSub').textContent=go2
+    ? 'Original colors are ON. Uncheck “Keep original colors” (or use Edit) to apply the gradient below to the art.'
+    : 'Pick a start and end color, then export .tfx.';
   $('gbar').style.background='linear-gradient(90deg,'+$('c1').value+','+$('c2').value+')';
+  // Show a small note when original colors force-hide the visual gradient effect
+  const note=$('origNote');
+  if(note) note.classList.toggle('hid',!go2);
   buildBaseGrid();
   const fullH=Math.max(1,grid.length),fullW=Math.max(1,...grid.map(r=>r.length||0));
   const termC=+$('termCols').value||80,termR=+$('termRows').value||26;
@@ -610,11 +623,17 @@ function grad(){
   }
   if(sel&&editMode){const b=selBox(),X=mg+b.x0*2*P,Y=mg+b.y0*4*P,Wd=(b.x1-b.x0+1)*2*P,Hd=(b.y1-b.y0+1)*4*P;
     pg.fillStyle='rgba(80,130,255,.35)';pg.fillRect(X,Y,Wd,Hd);pg.strokeStyle='#8fb0ff';pg.lineWidth=1;pg.strokeRect(X+.5,Y+.5,Wd-1,Hd-1)}
-  // Cursor
+  // Cursor as thin blinking bar |
   if(editMode){
-    pg.strokeStyle='#fff';pg.lineWidth=1.5;
-    const cx=mg+(cursor.x*2)*P,cy=mg+(cursor.y*4)*P;
-    pg.strokeRect(cx+1,cy+1,P*2-2,P*4-2);
+    const cx=mg+(cursor.x*2)*P + P*0.15, cy=mg+(cursor.y*4)*P;
+    const blink=Math.floor(Date.now()/530)%2===0;
+    if(blink){
+      pg.fillStyle='#ffffff';
+      pg.shadowColor='rgba(100,160,255,0.9)';
+      pg.shadowBlur=6;
+      pg.fillRect(cx,cy+1.5,Math.max(1.8,P*0.32),P*4-3);
+      pg.shadowBlur=0;
+    }
   }
 }
 [1,2].forEach(i=>{
@@ -749,7 +768,19 @@ function cellAt(e){
 const gDims=()=>({W:Math.max(1,...grid.map(r=>r.length||0)),H:Math.max(1,grid.length)});
 function selAll(){const d=gDims();sel={x0:0,y0:0,x1:d.W-1,y1:d.H-1};grad()}
 function colorSel(c){eachSel((x,y)=>ovr.set(x+','+y,c));grad()}
-function clearSel(){const b=selBox();if(!b)return;ensureGrid(b.x1,b.y1);eachSel((x,y)=>{grid[y][x]=' '});grad()}
+function clearSel(){
+  const b=selBox();if(!b)return;ensureGrid(b.x1,b.y1);
+  // For single-row selections, shift remaining characters left
+  if(b.y0===b.y1){
+    const y=b.y0, row=grid[y]||[];
+    const len=b.x1-b.x0+1;
+    for(let i=b.x0;i<row.length-len;i++) row[i]=row[i+len]||' ';
+    for(let i=Math.max(0,row.length-len);i<row.length;i++) row[i]=' ';
+  }else{
+    eachSel((x,y)=>{grid[y][x]=' '});
+  }
+  sel=null;grad();
+}
 $('gp').addEventListener('pointerdown',e=>{
   if(!editMode||step!==3)return;e.preventDefault();
   const c=cellAt(e);selDrag=c;sel={x0:c.x,y0:c.y,x1:c.x,y1:c.y};$('gp').setPointerCapture(e.pointerId);grad();
@@ -794,18 +825,32 @@ document.addEventListener('keydown',e=>{
   }
   else if(k==='ArrowDown'){cursor.y++;e.preventDefault()}
   else if(k==='Backspace'){
-    if(cursor.x>0){cursor.x--;grid[cursor.y][cursor.x]=' ';}
+    if(cursor.x>0){
+      // Shift characters left (like a real editor)
+      const row=grid[cursor.y]||[];
+      for(let i=cursor.x-1;i<row.length-1;i++) row[i]=row[i+1];
+      if(row.length) row[row.length-1]=' ';
+      cursor.x--;
+    }
     e.preventDefault();
   }
   else if(k==='Delete'){
-    grid[cursor.y][cursor.x]=' ';
+    // Shift characters left from cursor
+    const row=grid[cursor.y]||[];
+    for(let i=cursor.x;i<row.length-1;i++) row[i]=row[i+1];
+    if(row.length) row[row.length-1]=' ';
     e.preventDefault();
   }
   else if(k==='Enter'){
     cursor.y++;cursor.x=0;e.preventDefault();
   }
   else if(k.length===1&&!e.ctrlKey&&!e.metaKey){
-    grid[cursor.y][cursor.x]=k;
+    // Insert and shift the rest of the line to the right
+    ensureGrid(cursor.x+1,cursor.y);
+    const row=grid[cursor.y];
+    row.push(' ');
+    for(let i=row.length-1;i>cursor.x;i--) row[i]=row[i-1];
+    row[cursor.x]=k;
     cursor.x++;
     e.preventDefault();
   }
@@ -929,7 +974,11 @@ function renderGrid(){
 function pick(p){
   cur=p;$('origCol').checked=$('origCol2').checked=true;
   const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
-  $('termCols').value=cl(p.w||p.cols,40,200);$('termRows').value=cl(p.h||p.lines.length,10,60);
+  // Prefer the actual content size for a cleaner fit, with a small padding
+  const cols=Math.max(p.cols||1,(p.w||0));
+  const rows=Math.max(p.lines.length||1,(p.h||0));
+  $('termCols').value=cl(cols+2,40,200);
+  $('termRows').value=cl(rows+2,10,60);
   $('termColsV').textContent=$('termCols').value;$('termRowsV').textContent=$('termRows').value;
   renderGrid();paintBig();updImgUI();updNav();
 }
@@ -939,8 +988,15 @@ function paintBig(){
   paintGrid($('pp'),cur,1100,760);$('pname').textContent=cur.name+' — '+cur.cols+' × '+cur.lines.length;
 }
 function usePreset(){
-  if(tab==='presets'&&cur){text=cur.lines.join('\n');colorGrid=cur.colors;
-    if(lastCur!==cur||text!==lastText){lastCur=cur;lastText=text;resetEdits();if(!editMode)$('editBtn').click()}}
+  if(tab==='presets'&&cur){
+    text=cur.lines.join('\n');
+    colorGrid=cur.colors;
+    if(lastCur!==cur||text!==lastText){
+      lastCur=cur;lastText=text;resetEdits();
+      // Do not force edit mode open – cleaner first look
+      if(editMode){/* keep current */}
+    }
+  }
 }
 function updNav(){
   $('cont').disabled=(tab==='presets'&&!cur&&step===1);
@@ -1016,6 +1072,8 @@ document.addEventListener('selectstart',function(e){if(!e.target.closest('input,
 document.addEventListener('dragstart',function(e){e.preventDefault()},true);
 updNav();draw();loadPresets();
 document.fonts.ready.then(draw);
+// Blink cursor in edit mode
+setInterval(()=>{if(editMode&&step===3)grad()},530);
 })();
 </script>
 </body></html>
