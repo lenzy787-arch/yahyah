@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Braille Studio</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&family=Bebas+Neue&family=Lobster&family=Press+Start+2P&family=Permanent+Marker&family=Playfair+Display:wght@700&family=Orbitron:wght@700&family=Anton&family=Caveat:wght@700&family=Roboto+Mono:wght@700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&family=Bebas+Neue&family=Lobster&family=Press+Start+2P&family=Permanent+Marker&family=Playfair+Display:wght@700&family=Orbitron:wght@700&family=Anton&family=Caveat:wght@700&family=Roboto+Mono:wght@700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap">
 <style>
 :root{--bg:#040405;--pn:#09090b;--ct:#101013;--bd:#1b1b21;--tx:#ededf2;--mu:#7b7b8a;--ac:#3b6cff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#040405}}
@@ -79,6 +79,7 @@ input[type=checkbox]:checked{background:var(--ac)}input[type=checkbox]:checked:a
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(180deg,#4a78ff,#2f5bef);border-radius:10px;padding:11px 10px;box-shadow:0 6px 20px #3b6cff33,inset 0 1px 0 #ffffff30;transition:.15s;font-family:inherit}
 .btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
 .btn.sec{background:#101013;box-shadow:none;border:1px solid var(--bd)}.btn.sec:hover{background:#17171c}
+.btn:disabled{filter:none;transform:none}
 .btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 main{background-image:radial-gradient(#ffffff10 1px,transparent 1px),radial-gradient(circle at 50% 0,#13131c,#040405 70%);background-size:24px 24px,100% 100%}
 #stage{border-radius:4px;box-shadow:0 0 0 1px #2a2a33,0 24px 70px #000c,0 0 80px #3b6cff14}
@@ -146,6 +147,9 @@ details.own{margin-top:12px;font-size:12px;color:var(--mu)}details.own summary{c
    <div class="seg" id="seg"><button type="button" data-t="presets">Presets</button><button type="button" data-t="text" class="on">Text</button><button type="button" data-t="image">Image</button></div>
    <div id="mPresets" class="hid">
     <input type="text" id="psearch" placeholder="Search presets…">
+    <input type="file" id="pUpload" accept=".tfx,.txt,text/plain" style="display:none">
+    <button class="btn sec" id="pUpBtn" type="button" style="width:100%;margin-top:10px;flex:none"><svg viewBox="0 0 24 24"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg>Upload your own</button>
+    <p class="sub" style="margin:6px 0 0">Open a .tfx or text file from your computer. It is never uploaded or saved on our website — it only stays in your browser so you can edit it with our tools.</p>
     <div id="pgrid" class="pgrid"></div>
     <div id="pstat" class="sub"></div>
    </div>
@@ -210,6 +214,7 @@ details.own{margin-top:12px;font-size:12px;color:var(--mu)}details.own summary{c
    <input type="range" id="termRows" min="10" max="60" value="26">
    <button class="btn sec" id="editBtn" type="button" style="width:100%;margin-top:14px">✎ Edit &amp; select</button>
    <div id="editPanel" class="hid" style="margin-top:10px;padding:12px;background:#0d0d10;border-radius:10px;border:1px solid var(--bd)">
+    <div class="row" style="margin-bottom:10px"><button class="btn sec" id="undoBtn" type="button" disabled>↶ Undo</button><button class="btn sec" id="redoBtn" type="button" disabled>↷ Redo</button></div>
     <div class="chk"><input type="checkbox" id="editGrad" checked> Gradient new text</div>
     <label>Color for selection &amp; new text</label>
     <div class="row"><input type="color" id="editCol" class="cp" value="#ffffff"><input type="text" id="editHex" value="#ffffff" maxlength="7"></div>
@@ -229,7 +234,7 @@ details.own{margin-top:12px;font-size:12px;color:var(--mu)}details.own summary{c
     <input type="text" id="copyName" value="Ethone" placeholder="Your name">
     <button class="btn sec" id="applyBorder" type="button" style="width:100%;margin-top:6px">Apply border</button>
     <button class="btn sec" id="clearEdits" type="button" style="width:100%;margin-top:8px">Reset to original</button>
-    <p style="font-size:11px;color:var(--mu);margin:8px 0 0">Click to place the cursor (thin bar), type to insert. Backspace / Delete shift characters left like a normal editor. Drag to select → color applies instantly. Shift+arrows extend selection, Esc deselects.</p>
+    <p style="font-size:11px;color:var(--mu);margin:8px 0 0">Click to place the cursor (thin bar), type to insert. Backspace / Delete shift characters left like a normal editor. Drag to select → color applies instantly. Shift+arrows extend selection, Esc deselects.<br><b style="color:#fff">Ctrl+Z</b> undo · <b style="color:#fff">Ctrl+Y</b> redo · <b style="color:#fff">Ctrl+C</b> copy · <b style="color:#fff">Ctrl+X</b> cut · <b style="color:#fff">Ctrl+V</b> paste.</p>
    </div>
   </section>
   <section id="s2" class="hid">
@@ -276,7 +281,7 @@ details.own{margin-top:12px;font-size:12px;color:var(--mu)}details.own summary{c
 
 <main>
  <nav id="steps"><button type="button" data-s="1" class="on"><i>1</i><span>Create</span></button><button type="button" data-s="2"><i>2</i><span>Braille</span></button><button type="button" data-s="3"><i>3</i><span>Style &amp; Export</span></button></nav>
- <div id="pstage" class="hid"><div id="pFrame"><div class="term-bar"><div class="term-dots"><span></span><span></span><span></span></div><div class="term-title" id="pname">Preset preview</div></div><canvas id="pp" class="hid"></canvas><div id="pEmpty">Pick a preset on the left to preview it here.</div></div></div>
+ <div id="pstage" class="hid"><div id="pFrame"><div class="term-bar"><div class="term-dots"><span></span><span></span><span></span></div><div class="term-title" id="pname">Preset preview</div></div><canvas id="pp" class="hid"></canvas><div id="pEmpty">Pick a preset on the left to preview it here, or use “Upload your own”.</div></div></div>
  <div id="stage"><canvas id="v1" width="640" height="240"></canvas><div id="tb"><i id="th"></i></div><i class="hd" data-d="n"></i><i class="hd" data-d="s"></i><i class="hd" data-d="e"></i><i class="hd" data-d="w"></i><i class="hd" data-d="ne"></i><i class="hd" data-d="nw"></i><i class="hd" data-d="se"></i><i class="hd" data-d="sw"></i></div>
  <canvas id="pv" class="hid"></canvas>
  <div id="termFrame" class="hid">
@@ -297,6 +302,7 @@ details.own{margin-top:12px;font-size:12px;color:var(--mu)}details.own summary{c
 const $=id=>document.getElementById(id);
 const cv=$('v1'),cx=cv.getContext('2d',{willReadFrequently:true});
 let step=1,text='';const S={W:640,H:240,tx:320,ty:120};let bb={lf:1,rt:1,asc:1,ds:1},vs=1,drag=null;let uploadedImg=null;let editMode=false;let grid=[];let cursor={x:0,y:0};let baseGrid=[];let tab='text',cur=null,lastCur=null,touched=false;const PRE=[];const isImg=()=>tab==='image'&&!!uploadedImg;let ovr=new Map(),sel=null,selDrag=null,gP=1,gMg=8;let colorGrid=[],ox=0,oy=0,lastText=null,uploadedName='';
+let undoS=[],redoS=[],lastUT=0,lastTag='';
 /* ---------- Step 1: text image ---------- */
 async function draw(){
   const W=S.W,H=S.H;cv.width=W;cv.height=H;
@@ -474,7 +480,7 @@ function braille(){
     }
     colorGrid=cgr;
   }
-  if(text!==lastText){lastText=text;resetEdits()}
+  if(text!==lastText){lastText=text;resetAll()}
   const o=$('out');o.textContent=text;o.style.fontSize=$('fs').value+'px';
   const th2={bw:['#000','#fff'],wb:['#fff','#000'],gr:['#020a02','#35ff5a'],am:['#0b0700','#ffb000']}[$('theme').value];
   o.style.background=th2[0];o.style.color=th2[1];
@@ -541,6 +547,28 @@ function coloredHTML(lines){
   return h.slice(0,-1);
 }
 function resetEdits(){ovr=new Map();sel=null;grid=[];baseGrid=[];ox=0;oy=0;cursor={x:0,y:0}}
+/* ---------- undo / redo ---------- */
+function snap(){return{g:grid.map(r=>r.slice()),o:new Map(ovr),c:{x:cursor.x,y:cursor.y},ox:ox,oy:oy}}
+function restore(s){grid=s.g.map(r=>r.slice());ovr=new Map(s.o);cursor={x:s.c.x,y:s.c.y};ox=s.ox;oy=s.oy;sel=null}
+function updUndoBtn(){const u=$('undoBtn'),r=$('redoBtn');if(u)u.disabled=!undoS.length;if(r)r.disabled=!redoS.length}
+function pushUndo(tag){
+  const now=Date.now();
+  // consecutive typing / deleting / color tweaks count as ONE undo step
+  if(tag&&tag===lastTag&&now-lastUT<900){lastUT=now;return}
+  lastTag=tag||'';lastUT=now;
+  undoS.push(snap());if(undoS.length>150)undoS.shift();
+  redoS=[];updUndoBtn();
+}
+function undo(){
+  if(!undoS.length){toast('Nothing to undo');return}
+  redoS.push(snap());restore(undoS.pop());lastTag='';updUndoBtn();grad();toast('Undo');
+}
+function redo(){
+  if(!redoS.length){toast('Nothing to redo');return}
+  undoS.push(snap());restore(redoS.pop());lastTag='';updUndoBtn();grad();toast('Redo');
+}
+function resetAll(){resetEdits();undoS=[];redoS=[];lastTag='';updUndoBtn()}
+$('undoBtn').onclick=undo;$('redoBtn').onclick=redo;
 function updImgUI(){const v=isImg()||(tab==='presets'&&!!cur);document.querySelectorAll('.imgOnly').forEach(e=>e.classList.toggle('hid',!v))}
 function buildBaseGrid(){
   const L=text.split('\n').map(l=>[...l]);
@@ -600,26 +628,18 @@ function grad(){
   const frame=$('termFrame');
   frame.style.width=Math.min(termC*charW+28,document.querySelector('main').clientWidth-40)+'px';
   frame.style.height=(termR*charH+40)+'px';
-  const P=Math.max(1,Math.min(5,(frame.clientWidth-20)/(fullW*2.2)));
-  const mg=8;gP=P;gMg=mg;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const P=Math.max(1,Math.min(5,(frame.clientWidth-20)/(fullW*2.2)))*dpr;
+  const mg=8*dpr;gP=P;gMg=mg;
   const pc=$('gp'),pg=pc.getContext('2d');
   pc.width=Math.ceil(fullW*2*P+mg*2);pc.height=Math.ceil(fullH*4*P+mg*2);
   pc.style.width='100%';pc.style.height='calc(100% - 32px)';pc.style.objectFit='contain';
   pg.fillStyle='#111';pg.fillRect(0,0,pc.width,pc.height);
-  const dots=[[0,0,1],[0,1,2],[0,2,4],[1,0,8],[1,1,16],[1,2,32],[0,3,64],[1,3,128]];
   for(let y=0;y<fullH;y++)for(let x=0;x<fullW;x++){
     const ch=grid[y]&&grid[y][x]?grid[y][x]:' ';
-    const code=ch.charCodeAt(0)-0x2800;
-    const isBraille=code>=0&&code<=255&&ch!==' ';
-    if(isBraille){
-      pg.fillStyle=rgb(colorFor(x,y,ch,fullW,fullH));
-      dots.forEach(d=>{if(code&d[2]){pg.beginPath();pg.arc(mg+(x*2+d[0]+.5)*P,mg+(y*4+d[1]+.5)*P,P*.4,0,6.3);pg.fill()}});
-    }else if(ch!==' '){
-      pg.fillStyle=rgb(colorFor(x,y,ch,fullW,fullH));
-      pg.font='bold '+(P*3.6)+'px system-ui,sans-serif';
-      pg.textAlign='center';pg.textBaseline='middle';
-      pg.fillText(ch,mg+(x*2+1)*P,mg+(y*4+2)*P);
-    }
+    if(ch===' ')continue;
+    pg.fillStyle=rgb(colorFor(x,y,ch,fullW,fullH));
+    drawCh(pg,ch,mg+x*2*P,mg+y*4*P,P);
   }
   if(sel&&editMode){const b=selBox(),X=mg+b.x0*2*P,Y=mg+b.y0*4*P,Wd=(b.x1-b.x0+1)*2*P,Hd=(b.y1-b.y0+1)*4*P;
     pg.fillStyle='rgba(80,130,255,.35)';pg.fillRect(X,Y,Wd,Hd);pg.strokeStyle='#8fb0ff';pg.lineWidth=1;pg.strokeRect(X+.5,Y+.5,Wd-1,Hd-1)}
@@ -661,7 +681,7 @@ $('editBtn').onclick=()=>{
 };
 $('editCol').addEventListener('input',()=>$('editHex').value=$('editCol').value);
 $('editHex').addEventListener('input',()=>{const v=$('editHex').value;if(okHex(v))$('editCol').value=fixHex(v)});
-$('clearEdits').onclick=()=>{resetEdits();grad()};
+$('clearEdits').onclick=()=>{pushUndo();resetEdits();grad();toast('Reset – press Ctrl+Z to undo')};
 
 const borders={
   double:{tl:'╔',tr:'╗',bl:'╚',br:'╝',h:'═',v:'║'},
@@ -692,6 +712,7 @@ function applyCopyrightBox(){
   const newGrid=current.map(r=>r.slice());
   newGrid.push(Array(cw).fill(' '));
   box.forEach(row=>newGrid.push(row));
+  pushUndo();
   grid=newGrid;
   cursor={x:1,y:current.length+2};
   if(step!==3)go(3);
@@ -721,6 +742,7 @@ function applyWelcomeBox(){
   const newGrid=current.map(r=>r.slice());
   newGrid.push(Array(cw).fill(' '));
   box.forEach(row=>newGrid.push(row));
+  pushUndo();
   grid=newGrid;
   if(step!==3)go(3);
   grad();
@@ -746,6 +768,7 @@ function applyBorderPreset(){
     newGrid.push([b.v,...current[y],b.v]);
   }
   newGrid.push([b.bl,...Array(cw).fill(b.h),b.br]);
+  pushUndo();
   grid=newGrid;
   baseGrid=L.map(r=>{while(r.length<w)r.push(' ');return r});bump(1,1);
   cursor={x:1,y:1};
@@ -767,9 +790,11 @@ function cellAt(e){
 }
 const gDims=()=>({W:Math.max(1,...grid.map(r=>r.length||0)),H:Math.max(1,grid.length)});
 function selAll(){const d=gDims();sel={x0:0,y0:0,x1:d.W-1,y1:d.H-1};grad()}
-function colorSel(c){eachSel((x,y)=>ovr.set(x+','+y,c));grad()}
+function colorSel(c){pushUndo('col');eachSel((x,y)=>ovr.set(x+','+y,c));grad()}
 function clearSel(){
-  const b=selBox();if(!b)return;ensureGrid(b.x1,b.y1);
+  const b=selBox();if(!b)return;
+  pushUndo();
+  ensureGrid(b.x1,b.y1);
   // For single-row selections, shift remaining characters left
   if(b.y0===b.y1){
     const y=b.y0, row=grid[y]||[];
@@ -780,6 +805,22 @@ function clearSel(){
     eachSel((x,y)=>{grid[y][x]=' '});
   }
   sel=null;grad();
+}
+/* ---------- copy / cut / paste ---------- */
+function selText(){
+  const b=selBox();if(!b)return'';
+  const out=[];
+  for(let y=b.y0;y<=b.y1;y++){
+    let s='';for(let x=b.x0;x<=b.x1;x++)s+=(grid[y]&&grid[y][x])||' ';
+    out.push(s.replace(/ +$/,''));
+  }
+  return out.join('\n');
+}
+async function copyTxt(t){
+  try{await navigator.clipboard.writeText(t)}catch(e){
+    const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(x){}ta.remove();
+  }
 }
 $('gp').addEventListener('pointerdown',e=>{
   if(!editMode||step!==3)return;e.preventDefault();
@@ -795,37 +836,47 @@ $('gp').addEventListener('pointermove',e=>{
   selDrag=null;grad();
 }));
 $('selApply').onclick=()=>{if(sel)colorSel(h2r($('editCol').value));else toast('Drag on the art to select characters first')};
-$('selReset').onclick=()=>{if(sel){eachSel((x,y)=>ovr.delete(x+','+y));grad()}else toast('Select characters first')};
+$('selReset').onclick=()=>{if(sel){pushUndo();eachSel((x,y)=>ovr.delete(x+','+y));grad()}else toast('Select characters first')};
 $('selAll').onclick=selAll;
 $('selClear').onclick=()=>{if(sel)clearSel();else toast('Select characters first')};
 ['editCol','editHex'].forEach(id=>$(id).addEventListener('input',()=>{if(sel&&okHex($('editHex').value))colorSel(h2r($('editCol').value))}));
 document.addEventListener('keydown',e=>{
   if(!editMode||step!==3)return;
   if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT')return;
-  const k=e.key;
+  const k=e.key,mod=e.ctrlKey||e.metaKey,kl=k.toLowerCase();
+  /* undo / redo */
+  if(mod&&kl==='z'&&!e.shiftKey){undo();e.preventDefault();return}
+  if(mod&&(kl==='y'||(kl==='z'&&e.shiftKey))){redo();e.preventDefault();return}
+  /* copy / cut selected text */
+  if(mod&&(kl==='c'||kl==='x')){
+    if(sel){const t=selText();copyTxt(t);if(kl==='x'){clearSel();toast('Cut')}else toast('Copied selection')}
+    else toast('Drag on the art to select text first');
+    e.preventDefault();return;
+  }
   ensureGrid(cursor.x,cursor.y);
   if(k==='Escape'){sel=null;grad();return}
-  if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==='a'){selAll();e.preventDefault();return}
+  if(mod&&kl==='a'){selAll();e.preventDefault();return}
   if(sel&&(k==='Delete'||k==='Backspace')){clearSel();e.preventDefault();return}
   if(e.shiftKey&&k.indexOf('Arrow')===0){
     if(!sel)sel={x0:cursor.x,y0:cursor.y,x1:cursor.x,y1:cursor.y};
     const dd={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k],d=gDims();
     sel.x1=Math.max(0,Math.min(d.W-1,sel.x1+dd[0]));sel.y1=Math.max(0,Math.min(d.H-1,sel.y1+dd[1]));grad();e.preventDefault();return}
-  if(sel&&(k.indexOf('Arrow')===0||(k.length===1&&!e.ctrlKey&&!e.metaKey))){const b=selBox();if(k.length===1)cursor={x:b.x0,y:b.y0};sel=null}
+  if(sel&&(k.indexOf('Arrow')===0||(k.length===1&&!mod))){const b=selBox();if(k.length===1)cursor={x:b.x0,y:b.y0};sel=null}
   if(k==='ArrowLeft'){
-    if(cursor.x===0)insertColLeft();
+    if(cursor.x===0){pushUndo();insertColLeft()}
     else cursor.x--;
     e.preventDefault();
   }
   else if(k==='ArrowRight'){cursor.x++;e.preventDefault()}
   else if(k==='ArrowUp'){
-    if(cursor.y===0)insertRowTop();
+    if(cursor.y===0){pushUndo();insertRowTop()}
     else cursor.y--;
     e.preventDefault();
   }
   else if(k==='ArrowDown'){cursor.y++;e.preventDefault()}
   else if(k==='Backspace'){
     if(cursor.x>0){
+      pushUndo('del');
       // Shift characters left (like a real editor)
       const row=grid[cursor.y]||[];
       for(let i=cursor.x-1;i<row.length-1;i++) row[i]=row[i+1];
@@ -835,6 +886,7 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();
   }
   else if(k==='Delete'){
+    pushUndo('del');
     // Shift characters left from cursor
     const row=grid[cursor.y]||[];
     for(let i=cursor.x;i<row.length-1;i++) row[i]=row[i+1];
@@ -844,7 +896,8 @@ document.addEventListener('keydown',e=>{
   else if(k==='Enter'){
     cursor.y++;cursor.x=0;e.preventDefault();
   }
-  else if(k.length===1&&!e.ctrlKey&&!e.metaKey){
+  else if(k.length===1&&!mod){
+    pushUndo('type');
     // Insert and shift the rest of the line to the right
     ensureGrid(cursor.x+1,cursor.y);
     const row=grid[cursor.y];
@@ -879,6 +932,9 @@ pasteCatcher.addEventListener('paste',function(e){
   e.preventDefault();
   const t=(e.clipboardData||window.clipboardData).getData('text')||'';
   if(!t)return;
+  pushUndo();
+  // pasting over a selection: paste at its top-left corner
+  if(sel){const b=selBox();cursor={x:b.x0,y:b.y0};sel=null}
   const lines=t.replace(/\r/g,'').split('\n');
   lines.forEach((ln,i)=>{
     ensureGrid(cursor.x+[...ln].length,cursor.y+i);
@@ -891,11 +947,12 @@ pasteCatcher.addEventListener('paste',function(e){
   cursor.x+=[...lines[lines.length-1]].length;
   grad();
   pasteCatcher.blur();
+  toast('Pasted');
 });
 function showThanks(){$('modal').classList.remove('hid');try{window.open('https://t.me/lenzyspeople','_blank','noopener')}catch(e){}}
 $('mclose').onclick=()=>$('modal').classList.add('hid');
 $('dl').onclick=async()=>{
-  const rows=+$('termRows').value||26,cols=+$('termCols').value||80;const TK='<<$clear>>',pc=(tab==='presets'&&cur&&cur.clr)||0,data='\x1b[8;'+rows+';'+cols+'t\n'+(pc===1?TK:'')+tfx()+(pc===2?TK:''),nm=((isImg()&&uploadedName)||$('name').value||'art').trim().replace(/[^\w\-]+/g,'_')||'art';
+  const rows=+$('termRows').value||26,cols=+$('termCols').value||80;const TK='<<$clear>>',pc=(tab==='presets'&&cur&&cur.clr)||0,data='\x1b[8;'+rows+';'+cols+'t\n'+(pc===1?TK:'')+tfx()+(pc===2?TK:''),nm=((isImg()&&uploadedName)||(tab==='presets'&&cur&&cur.name)||$('name').value||'art').trim().replace(/[^\w\-]+/g,'_')||'art';
   try{
     const blob=new Blob([data],{type:'text/plain;charset=utf-8'});
     const url=URL.createObjectURL(blob);
@@ -946,33 +1003,52 @@ function parseTfx(t){
   return{lines:rows.map(r=>r.map(x=>x.c).join('')),colors:rows.map(r=>r.map(x=>x.k)),cols:cols,w:w,h:h,clr:clr};
 }
 const DOTS=[[0,0,1],[0,1,2],[0,2,4],[1,0,8],[1,1,16],[1,2,32],[0,3,64],[1,3,128]];
+const MONO='"JetBrains Mono","Roboto Mono","DejaVu Sans Mono",Menlo,Consolas,monospace';
+/* Draws ONE character cell (2P wide, 4P tall) with its top-left corner at X,Y.
+   Braille = thin dots, block characters = exact rectangles, everything else = regular-weight monospace. */
+function drawCh(g,ch,X,Y,P){
+  const cp=ch.codePointAt(0),code=cp-0x2800;
+  if(code>=0&&code<=255){
+    const r=P*.34;
+    DOTS.forEach(d=>{if(code&d[2]){g.beginPath();g.arc(X+(d[0]+.5)*P,Y+(d[1]+.5)*P,r,0,6.3);g.fill()}});
+    return;
+  }
+  const w=2*P,h=4*P;
+  const blk={9608:[0,0,1,1],9600:[0,0,1,.5],9604:[0,.5,1,.5],9612:[0,0,.5,1],9616:[.5,0,.5,1]}[cp];
+  if(blk){g.fillRect(X+blk[0]*w-.25,Y+blk[1]*h-.25,blk[2]*w+.5,blk[3]*h+.5);return}
+  const sh={9617:.25,9618:.5,9619:.75}[cp];
+  if(sh){const a=g.globalAlpha;g.globalAlpha=a*sh;g.fillRect(X,Y,w,h);g.globalAlpha=a;return}
+  g.font='400 '+(P*3.3)+'px '+MONO;g.textAlign='center';g.textBaseline='middle';
+  g.fillText(ch,X+P,Y+2*P);
+}
 function paintGrid(cv,p,maxW,maxH){
-  const n=p.lines.length,P=Math.max(.5,Math.min(5,maxW/(p.cols*2+2),maxH/(n*4+2))),g=cv.getContext('2d');
+  const n=p.lines.length,P=Math.max(.5,Math.min(10,maxW/(p.cols*2+2),maxH/(n*4+2))),g=cv.getContext('2d');
   cv.width=Math.ceil((p.cols*2+2)*P);cv.height=Math.ceil((n*4+2)*P);
-  g.fillStyle='#0c0c0c';g.fillRect(0,0,cv.width,cv.height);g.font='bold '+(P*3.6)+'px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.fillStyle='#0c0c0c';g.fillRect(0,0,cv.width,cv.height);
   p.lines.forEach((ln,y)=>[...ln].forEach((ch,x)=>{
     if(ch===' ')return;const k=p.colors[y][x];g.fillStyle=k?rgb(k):'#ddd';
-    const code=ch.codePointAt(0)-0x2800;
-    if(code>=0&&code<=255){DOTS.forEach(d=>{if(code&d[2]){g.beginPath();g.arc((x*2+d[0]+1.5)*P,(y*4+d[1]+1.5)*P,P*.4,0,6.3);g.fill()}})}
-    else g.fillText(ch,(x*2+2)*P,(y*4+3)*P)}));
+    drawCh(g,ch,(x*2+1)*P,(y*4+1)*P,P)}));
 }
-function addPreset(name,text){
+function addPreset(name,text,mine){
   const p=parseTfx(text);if(!p.lines.length)return null;
-  p.name=name;p.thumb=document.createElement('canvas');paintGrid(p.thumb,p,320,220);
-  PRE.push(p);PRE.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));return p;
+  p.name=name;p.mine=!!mine;p.thumb=document.createElement('canvas');paintGrid(p.thumb,p,640,440);
+  PRE.push(p);PRE.sort((a,b)=>(b.mine?1:0)-(a.mine?1:0)||a.name.localeCompare(b.name,undefined,{numeric:true}));return p;
 }
-const nice=f=>decodeURIComponent(f.split('/').pop()).replace(/\.tfx$/i,'').replace(/[_-]+/g,' ').trim().replace(/\b\w/g,c=>c.toUpperCase());
+const nice=f=>decodeURIComponent(f.split('/').pop()).replace(/\.(tfx|txt)$/i,'').replace(/[_-]+/g,' ').trim().replace(/\b\w/g,c=>c.toUpperCase());
 function renderGrid(){
   const q=$('psearch').value.toLowerCase(),g=$('pgrid');g.innerHTML='';let n=0;
   PRE.forEach(p=>{if(q&&p.name.toLowerCase().indexOf(q)<0)return;n++;
     const b=document.createElement('button');b.type='button';b.className='pc'+(p===cur?' on':'');
     b.innerHTML='<span class="th"></span><b></b><i></i>';b.firstChild.appendChild(p.thumb);
-    b.querySelector('b').textContent=p.name;b.querySelector('i').textContent=p.cols+' × '+p.lines.length;
+    b.querySelector('b').textContent=p.name;b.querySelector('i').textContent=(p.mine?'Yours · ':'')+p.cols+' × '+p.lines.length;
     b.onclick=()=>pick(p);b.ondblclick=()=>{pick(p);go(3)};g.appendChild(b)});
   if(PRE.length)$('pstat').textContent=n?PRE.length+' preset'+(PRE.length>1?'s':'')+' · double-click to use':'No preset matches your search.';
 }
 function pick(p){
-  cur=p;$('origCol').checked=$('origCol2').checked=true;
+  cur=p;
+  // files without any color (plain text) should get the gradient instead of staying white
+  const hasCol=p.colors.some(r=>r.some(Boolean));
+  $('origCol').checked=$('origCol2').checked=hasCol;
   const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
   // Prefer the actual content size for a cleaner fit, with a small padding
   const cols=Math.max(p.cols||1,(p.w||0));
@@ -985,14 +1061,14 @@ function pick(p){
 function paintBig(){
   $('pEmpty').classList.toggle('hid',!!cur);$('pp').classList.toggle('hid',!cur);
   if(!cur){$('pname').textContent='Preset preview';return}
-  paintGrid($('pp'),cur,1100,760);$('pname').textContent=cur.name+' — '+cur.cols+' × '+cur.lines.length;
+  paintGrid($('pp'),cur,2200,1500);$('pname').textContent=cur.name+' — '+cur.cols+' × '+cur.lines.length;
 }
 function usePreset(){
   if(tab==='presets'&&cur){
     text=cur.lines.join('\n');
     colorGrid=cur.colors;
     if(lastCur!==cur||text!==lastText){
-      lastCur=cur;lastText=text;resetEdits();
+      lastCur=cur;lastText=text;resetAll();
       // Do not force edit mode open – cleaner first look
       if(editMode){/* keep current */}
     }
@@ -1014,6 +1090,27 @@ function setTab(t){
 document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{touched=true;setTab(b.dataset.t)});
 document.querySelectorAll('#steps button').forEach(b=>b.onclick=()=>go(+b.dataset.s));
 $('psearch').addEventListener('input',renderGrid);
+/* ---------- Upload your own preset (stays in this browser only, never sent anywhere) ---------- */
+async function loadOwn(file){
+  if(!file)return;
+  if(file.size>5*1024*1024){toast('File too large (max 5 MB)');return}
+  try{
+    const t=await file.text();
+    if(/^\s*<(!doctype|html)/i.test(t)){toast('That is not a .tfx / text file');return}
+    const p=addPreset(nice(file.name),t,true);
+    if(!p){toast('Could not read that file');return}
+    touched=true;if(tab!=='presets')setTab('presets');
+    $('psearch').value='';pick(p);toast('Loaded — stays on your device');
+  }catch(e){toast('Could not read that file')}
+}
+$('pUpBtn').onclick=()=>$('pUpload').click();
+$('pUpload').addEventListener('change',async e=>{await loadOwn(e.target.files[0]);e.target.value=''});
+(function(){
+  const m=document.querySelector('main');
+  m.addEventListener('dragover',e=>{if(step===1&&tab==='presets'&&e.dataTransfer&&[...e.dataTransfer.types].indexOf('Files')>-1){e.preventDefault();m.classList.add('drop')}});
+  m.addEventListener('dragleave',()=>m.classList.remove('drop'));
+  m.addEventListener('drop',e=>{m.classList.remove('drop');if(step===1&&tab==='presets'&&e.dataTransfer&&e.dataTransfer.files.length){e.preventDefault();loadOwn(e.dataTransfer.files[0])}});
+})();
 /* Presets in this folder. Anything listed here always loads; other .tfx files are also auto-found on GitHub. */
 const PRESET_FILES=['methods.tfx'];
 const GH_REPO='';/* only needed on a custom domain, e.g. 'yourname/yourrepo' */
@@ -1034,7 +1131,9 @@ async function findPresets(){
 }
 async function loadPresets(){
   $('pgrid').innerHTML='<div class="sk"></div><div class="sk"></div>';
-  if(location.protocol==='file:'){$('pgrid').innerHTML='';$('pstat').textContent='Presets load when this page is opened from a web server (not as a local file).';return}
+  if(location.protocol==='file:'){$('pgrid').innerHTML='';$('pstat').textContent='Presets load when this page is opened from a web server (not as a local file). You can still use “Upload your own”.';return}
+  // make sure the preview font is ready BEFORE drawing the thumbnails
+  try{await document.fonts.load('400 16px "JetBrains Mono"','a\u2500\u2551\u2588')}catch(e){}
   const urls=await findPresets();
   await Promise.all(urls.map(async u=>{try{const r=await fetch(u);if(r.ok){const tx=await r.text();if(!/^\s*<(!doctype|html)/i.test(tx))addPreset(nice(u),tx)}}catch(e){}}));
   renderGrid();
@@ -1071,7 +1170,7 @@ document.addEventListener('keydown',function(e){
 document.addEventListener('selectstart',function(e){if(!e.target.closest('input,textarea,#out'))e.preventDefault()},true);
 document.addEventListener('dragstart',function(e){e.preventDefault()},true);
 updNav();draw();loadPresets();
-document.fonts.ready.then(draw);
+document.fonts.ready.then(()=>{draw();PRE.forEach(p=>paintGrid(p.thumb,p,640,440));if(PRE.length)paintBig()});
 // Blink cursor in edit mode
 setInterval(()=>{if(editMode&&step===3)grad()},530);
 })();
