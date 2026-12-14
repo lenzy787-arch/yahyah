@@ -7,7 +7,7 @@ const DC='bbbbbb,ffffff,000000,555555,000000,00ff00,000000,555555,bb0000,ff5555,
 let S={cols:80,rows:24,scroll:2000,remote:true,wrap:true,cursor:'block',blink:false,font:'Courier New',size:10,gap:1,title:'root@server: ~ - PuTTY',bold:'colour',true24:true,col:DC.slice()};
 try{Object.assign(S,JSON.parse(localStorage.getItem('putty')||'{}'))}catch(e){}
 const UI=[['Window',[['cols','Columns'],['rows','Rows'],['scroll','Scrollback lines'],['remote','Allow remote resize']]],['Appearance',[['cursor','Cursor',['block','underline','vertical']],['blink','Blinking cursor'],['font','Font',['Courier New','Consolas','Lucida Console','DejaVu Sans Mono','JetBrains Mono']],['size','Font size (pt)'],['gap','Border gap (px)']]],['Behaviour and terminal',[['title','Window title'],['wrap','Auto wrap mode']]],['Colours',[['bold','Bolded text is',['font','colour','both']],['true24','Allow 24-bit colour']]]];
-let G=[[]],V=[],sel=new Set(),cur={r:0,c:0},anchor=null,un=[],re=[],ins=false,src=null,dirty=false,clr='',head=false,nl='\n',endNl=true,cw=8,ch=16,on=true;
+let G=[[]],V=[],sel=new Set(),cur={r:0,c:0},anchor=null,un=[],re=[],ins=false,src=null,dirty=false,clr='',pre='',nl='\n',endNl=true,cw=8,ch=16,on=true;
 const tv=$('tv'),cv=tv.querySelector('canvas'),sp=cv.nextSibling,g=cv.getContext('2d');
 const save=()=>{try{localStorage.setItem('putty',JSON.stringify(S))}catch(e){}};
 function settings(){
@@ -22,10 +22,10 @@ function settings(){
     box.append(d)});
 }
 function load(t){
-  snap();src=t;dirty=false;nl=t.includes('\r\n')?'\r\n':'\n';endNl=/\n$/.test(t);head=false;clr='';
-  let m=t.match(/^\x1b\[8;(\d+);(\d+)t\r?\n?/);
-  if(m){head=true;t=t.slice(m[0].length);if(S.remote){S.rows=+m[1];S.cols=+m[2];settings()}}
-  const K='<<$clear>>';if(t.startsWith(K)){clr='s';t=t.slice(K.length)}else if(t.replace(/\r?\n$/,'').endsWith(K)){clr='e';t=t.replace(K,'')}
+  snap();src=t;dirty=false;nl=t.includes('\r\n')?'\r\n':'\n';endNl=/\n$/.test(t);clr='';
+  const K='<<$clear>>';pre=t.match(/^(?:(?:<<\$clear>>|\x1b\[8;\d+;\d+t)(?:\r?\n)?)*/)[0];t=t.slice(pre.length);
+  const m=pre.match(/\x1b\[8;(\d+);(\d+)t/);if(m&&S.remote){S.rows=+m[1];S.cols=+m[2];settings()}
+  if(t.replace(/\r?\n$/,'').endsWith(K)){clr='e';t=t.replace(K,'')}
   G=[[]];let r=0,c=0,f,b,a=0;
   const row=()=>{while(G.length<=r)G.push([]);return G[r]},pad=()=>{const R=row();while(R.length<c)R.push({c:' '});return R};
   for(const x of t.matchAll(/\x1b\[([0-9;?]*)([A-Za-z])|\x1b\][^\x07]*\x07|([\s\S])/gu)){
@@ -46,7 +46,7 @@ const code=(v,base)=>Array.isArray(v)?[base+8,2,...v]:v<8?[base+v]:v<16?[base+52
 function out(){
   if(!dirty&&src!==null)return src;
   const body=G.map(R=>{let s='',last='';R.forEach(x=>{const q=[];if(x.a&1)q.push(1);if(x.a&2)q.push(4);if(x.a&4)q.push(7);if(x.f!==undefined)q.push(...code(x.f,30));if(x.b!==undefined)q.push(...code(x.b,40));const k=q.join(';');if(k!==last){if(last)s+=E+'[0m';if(k)s+=E+'['+k+'m';last=k}s+=x.c});return s+(last?E+'[0m':'')}).join(nl);
-  const K='<<$clear>>';return(head?E+'[8;'+S.rows+';'+S.cols+'t'+nl:'')+(clr==='s'?K:'')+body+(clr==='e'?K:'')+(endNl?nl:'')
+  const K='<<$clear>>';return pre.replace(/\x1b\[8;\d+;\d+t/,E+'[8;'+S.rows+';'+S.cols+'t')+body+(clr==='e'?K:'')+(endNl?nl:'')
 }
 const hex=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join(''),rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 function color(v,bold,def){
@@ -82,8 +82,8 @@ function draw(){
     }}
   $('pst').textContent=`Row ${cur.r+1}, column ${cur.c+1}. ${sel.size} selected.`+(long?` ${long} line(s) are wider than ${S.cols} columns and will ${S.wrap?'wrap':'be cut off'}.`:'');
 }
-const state=()=>JSON.stringify([G,dirty,src,head,clr,nl,endNl],(k,v)=>v===undefined?null:v);
-function restore(s){[G,dirty,src,head,clr,nl,endNl]=JSON.parse(s);G.forEach(R=>R.forEach(x=>{if(x.f===null)delete x.f;if(x.b===null)delete x.b}));sel.clear();draw()}
+const state=()=>JSON.stringify([G,dirty,src,pre,clr,nl,endNl],(k,v)=>v===undefined?null:v);
+function restore(s){[G,dirty,src,pre,clr,nl,endNl]=JSON.parse(s);G.forEach(R=>R.forEach(x=>{if(x.f===null)delete x.f;if(x.b===null)delete x.b}));sel.clear();draw()}
 function snap(){un.push(state());if(un.length>100)un.shift();re=[]}
 function cell(r,c){while(G.length<=r)G.push([]);while(G[r].length<=c)G[r].push({c:' '});return G[r][c]}
 const picked=()=>[...sel].map(k=>k.split(',').map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
