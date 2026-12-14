@@ -989,7 +989,7 @@ function parseTfx(t){
   if(ix>-1){clr=t.slice(0,ix).replace(/\x1b\[8;\d+;\d+t\r?\n?/,'').trim()===''?1:2;t=t.split(TK).join('')}
   const rows=[[]];let col=null,w=80,h=26,m,hdr=false;const re=/\x1b\[([0-9;]*)([A-Za-z])|([\s\S])/gu;
   while((m=re.exec(t))){
-    if(m[3]!==undefined){const c=m[3];if(c==='\n'){if(hdr&&rows.length===1&&!rows[0].length)hdr=false;else rows.push([])}else if(c!=='\r')rows[rows.length-1].push({c:c,k:col});continue}
+    if(m[3]!==undefined){const c=m[3];if(c==='\t'){const R=rows[rows.length-1];do R.push({c:' ',k:col});while(R.length%8);continue}if(c==='\n'){if(hdr&&rows.length===1&&!rows[0].length)hdr=false;else rows.push([])}else if(c!=='\r')rows[rows.length-1].push({c:c,k:col});continue}
     const q=m[1].split(';').map(Number),f=m[2];
     if(f==='t'&&q[0]===8){h=q[1]||h;w=q[2]||w;if(rows.length===1&&!rows[0].length)hdr=true}
     else if(f==='m')for(let i=0;i<q.length;i++){const v=q[i];
@@ -1169,10 +1169,12 @@ document.addEventListener('keydown',function(e){
 },true);
 document.addEventListener('selectstart',function(e){if(!e.target.closest('input,textarea,#out'))e.preventDefault()},true);
 document.addEventListener('dragstart',function(e){e.preventDefault()},true);
+window.getTfx=()=>'\x1b[8;'+(+$('termRows').value)+';'+(+$('termCols').value)+'t\n'+(tab==='presets'&&cur&&cur.clr===1?'<<$clear>>':'')+tfx()+(tab==='presets'&&cur&&cur.clr===2?'<<$clear>>':'');
 updNav();draw();loadPresets();
 document.fonts.ready.then(()=>{draw();PRE.forEach(p=>paintGrid(p.thumb,p,640,440));if(PRE.length)paintBig()});
 // Blink cursor in edit mode
 setInterval(()=>{if(editMode&&step===3)grad()},530);
 })();
 </script>
+<script src="putty.js"></script>
 </body></html>
