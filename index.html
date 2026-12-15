@@ -278,9 +278,9 @@ details.own{margin-top:12px;font-size:12px;color:var(--mu)}details.own summary{c
    <label><span class="row"><span>Brighten dark colors</span><span id="boostV">0</span></span></label>
    <input type="range" id="boost" min="0" max="100" value="0"></div>
    <h3>OPTIONS</h3>
-   <div class="chk"><input type="checkbox" id="smooth"> Smooth round edges</div>
-   <div id="smoothRow" class="hid"><label><span class="row"><span>Smoothness</span><span id="smvV">5</span></span></label>
-   <input type="range" id="smv" min="1" max="10" value="5"></div>
+   <div class="chk"><input type="checkbox" id="round"> Round corners</div>
+   <div id="roundRow" class="hid"><label><span class="row"><span>Roundness</span><span id="rvV">4</span></span></label>
+   <input type="range" id="rv" min="1" max="10" value="4"></div>
    <div class="chk"><input type="checkbox" id="inv" checked> Inverted mode</div>
    <div class="chk"><input type="checkbox" id="trim"> Trim empty margins</div>
    <div class="chk"><input type="checkbox" id="trail" checked> Trim trailing blanks per line</div>
@@ -475,15 +475,13 @@ function braille(){
     let mnx=cw,mny=chh,mxx=-1,mxy=-1;
     for(let y=0;y<chh;y++)for(let x=0;x<cw;x++)if(g[y*cw+x]<200){if(x<mnx)mnx=x;if(x>mxx)mxx=x;if(y<mny)mny=y;if(y>mxy)mxy=y}
     if(mxx<mnx){mnx=0;mxx=cw-1;mny=0;mxy=chh-1}
-    const p=2;mny=Math.max(0,mny-p);mxy=Math.min(chh-1,mxy+p);
-    dh=Math.max(4,forceRows*4);ky=kx=(mxy-mny+1)/dh;oy=mny;ox=(mnx+mxx+1)/2-dw*kx/2;
+    const inkW=mxx-mnx+1,inkH=mxy-mny+1;dh=Math.max(4,forceRows*4);
+    // leave room around the text; only crop sideways if shrinking to fit would make it too small
+    const sH=.8*dh/inkH,sW=.92*dw/inkW,sc=(sW>=sH*.6)?Math.min(sH,sW):sH;
+    kx=ky=1/sc;ox=(mnx+mxx+1)/2-dw*kx/2;oy=(mny+mxy+1)/2-dh*ky/2;
   }else{
     const sw=x1-x0,sh=y1-y0;
     dh=Math.max(4,Math.round(sh*dw/sw/4)*4);ox=x0;oy=y0;kx=sw/dw;ky=sh/dh;
-  }
-  if($('smooth').checked){
-    const r=Math.max(1,Math.round(+$('smv').value*Math.max(kx,ky)*0.35));
-    for(let pass=0;pass<2;pass++)g=boxBlur(g,cw,chh,r);
   }
   // resample (box/bilinear average)
   const px=new Float32Array(dw*dh);
@@ -511,7 +509,9 @@ function braille(){
   }else for(let i=0;i<on.length;i++)on[i]=px[i]>th?1:0;
   const inv=$('inv').checked,fx=$('flipx').checked,fy=$('flipy').checked;
   // inverted mode: dots on light pixels; normal: dots on dark pixels
-  const get=(x,y)=>{if(fx)x=dw-1-x;if(fy)y=dh-1-y;const v=on[y*dw+x];return inv?v:1-v};
+  const rr=$('round').checked?Math.round(+$('rv').value/10*Math.min(dw,dh)/2):0;
+  const outside=(x,y)=>{if(!rr)return false;const px=x+.5,py=y+.5,qx=Math.min(Math.max(px,rr),dw-rr),qy=Math.min(Math.max(py,rr),dh-rr);return (px-qx)*(px-qx)+(py-qy)*(py-qy)>rr*rr};
+  const get=(x,y)=>{if(outside(x,y))return 0;if(fx)x=dw-1-x;if(fy)y=dh-1-y;const v=on[y*dw+x];return inv?v:1-v};
   const bm=[[1,2,4,64],[8,16,32,128]],blank=String.fromCharCode(parseInt($('blank').value,16));
   const pad=+$('border').value,lines=[],grid=[];
   for(let cy=0;cy<dh;cy+=4){
@@ -568,8 +568,8 @@ function braille(){
   gp.forEach((r,ry)=>r.forEach((b,cn)=>{if(b&&useC){const cc=origAt(cn,ry);pg.fillStyle=cc?rgb(adj(cc)):th2[1]}if(b)bx.forEach(d=>{if(b&d[2]){pg.beginPath();pg.arc(mg+(cn*2+d[0]+.5)*P,mg+(ry*4+d[1]+.5)*P,P*.4,0,6.3);pg.fill()}})}));
   const tx=$('pmode').value==='text';o.classList.toggle('hid',!tx);pc.classList.toggle('hid',tx);
 }
-['w','th','br','co','dith','blank','inv','trim','flipx','flipy','trail','border','fs','theme','pmode','smooth','smv'].forEach(i=>$(i).addEventListener('input',()=>{
-  ['w','th','br','co','fs','smv'].forEach(k=>$(k+'V').textContent=$(k).value);$('smoothRow').classList.toggle('hid',!$('smooth').checked);braille();}));
+['w','th','br','co','dith','blank','inv','trim','flipx','flipy','trail','border','fs','theme','pmode','round','rv'].forEach(i=>$(i).addEventListener('input',()=>{
+  ['w','th','br','co','fs','rv'].forEach(k=>$(k+'V').textContent=$(k).value);$('roundRow').classList.toggle('hid',!$('round').checked);braille();}));
 /* ---------- Step 3: gradient / .tfx (24-bit ANSI truecolor) ---------- */
 const h2r=h=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return[(n>>16)&255,(n>>8)&255,n&255]};
 const okHex=v=>/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v);
@@ -1248,5 +1248,5 @@ document.fonts.ready.then(()=>{draw();PRE.forEach(p=>paintGrid(p.thumb,p,640,440
 setInterval(()=>{if(editMode&&step===3)grad()},530);
 })();
 </script>
-<script src="putty.js?v=20261216"></script>
+<script src="putty.js?v=20261217"></script>
 </body></html>
