@@ -278,6 +278,9 @@ details.own{margin-top:12px;font-size:12px;color:var(--mu)}details.own summary{c
    <label><span class="row"><span>Brighten dark colors</span><span id="boostV">0</span></span></label>
    <input type="range" id="boost" min="0" max="100" value="0"></div>
    <h3>OPTIONS</h3>
+   <div class="chk"><input type="checkbox" id="smooth"> Smooth round edges</div>
+   <div id="smoothRow" class="hid"><label><span class="row"><span>Smoothness</span><span id="smvV">5</span></span></label>
+   <input type="range" id="smv" min="1" max="10" value="5"></div>
    <div class="chk"><input type="checkbox" id="inv" checked> Inverted mode</div>
    <div class="chk"><input type="checkbox" id="trim"> Trim empty margins</div>
    <div class="chk"><input type="checkbox" id="trail" checked> Trim trailing blanks per line</div>
@@ -439,6 +442,16 @@ $('ctr').onclick=()=>{S.tx=S.W/2;S.ty=S.H/2;draw()};
 window.addEventListener('resize',layout);
 /* ---------- Step 2: braille ---------- */
 const bayer=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+function boxBlur(src,w,h,r){
+  const t=new Float32Array(src.length),o=new Float32Array(src.length),n=2*r+1;
+  for(let y=0;y<h;y++){const row=y*w;let a=0;
+    for(let x=-r;x<=r;x++)a+=src[row+Math.min(w-1,Math.max(0,x))];
+    for(let x=0;x<w;x++){t[row+x]=a/n;a+=src[row+Math.min(w-1,x+r+1)]-src[row+Math.max(0,x-r)]}}
+  for(let x=0;x<w;x++){let a=0;
+    for(let y=-r;y<=r;y++)a+=t[Math.min(h-1,Math.max(0,y))*w+x];
+    for(let y=0;y<h;y++){o[y*w+x]=a/n;a+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x]}}
+  return o;
+}
 function braille(){
   if(tab==='presets')return;
   const cw=cv.width,chh=cv.height;
@@ -455,17 +468,32 @@ function braille(){
     for(let y=0;y<chh;y++)for(let x=0;x<cw;x++)if(g[y*cw+x]<200){if(x<mnx)mnx=x;if(x>mxx)mxx=x;if(y<mny)mny=y;if(y>mxy)mxy=y}
     if(mxx>=mnx){const p=6;x0=Math.max(0,mnx-p);y0=Math.max(0,mny-p);x1=Math.min(cw,mxx+p);y1=Math.min(chh,mxy+p)}
   }
-  const sw=x1-x0,sh=y1-y0,chars=+$('w').value,dw=chars*2;
-  let dh=forceRows?Math.max(4,forceRows*4):Math.max(4,Math.round(sh*dw/sw/4)*4);
+  const chars=+$('w').value,dw=chars*2;
+  let ox,oy,kx,ky,dh;
+  if(forceRows){
+    // exact size: keep letters at full height, only crop/pad sideways
+    let mnx=cw,mny=chh,mxx=-1,mxy=-1;
+    for(let y=0;y<chh;y++)for(let x=0;x<cw;x++)if(g[y*cw+x]<200){if(x<mnx)mnx=x;if(x>mxx)mxx=x;if(y<mny)mny=y;if(y>mxy)mxy=y}
+    if(mxx<mnx){mnx=0;mxx=cw-1;mny=0;mxy=chh-1}
+    const p=2;mny=Math.max(0,mny-p);mxy=Math.min(chh-1,mxy+p);
+    dh=Math.max(4,forceRows*4);ky=kx=(mxy-mny+1)/dh;oy=mny;ox=(mnx+mxx+1)/2-dw*kx/2;
+  }else{
+    const sw=x1-x0,sh=y1-y0;
+    dh=Math.max(4,Math.round(sh*dw/sw/4)*4);ox=x0;oy=y0;kx=sw/dw;ky=sh/dh;
+  }
+  if($('smooth').checked){
+    const r=Math.max(1,Math.round(+$('smv').value*Math.max(kx,ky)*0.35));
+    for(let pass=0;pass<2;pass++)g=boxBlur(g,cw,chh,r);
+  }
   // resample (box/bilinear average)
   const px=new Float32Array(dw*dh);
   const hasC=isImg(),cR=new Float32Array(hasC?dw*dh:0),cG=new Float32Array(hasC?dw*dh:0),cB=new Float32Array(hasC?dw*dh:0);
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){
-    const sx0=x0+x*sw/dw,sx1=x0+(x+1)*sw/dw,sy0=y0+y*sh/dh,sy1=y0+(y+1)*sh/dh;
+    const sx0=ox+x*kx,sx1=ox+(x+1)*kx,sy0=oy+y*ky,sy1=oy+(y+1)*ky;
     let s=0,n=0,sr=0,sg=0,sb=0;
     for(let yy=Math.floor(sy0);yy<Math.max(Math.floor(sy0)+1,Math.ceil(sy1));yy++)
       for(let xx=Math.floor(sx0);xx<Math.max(Math.floor(sx0)+1,Math.ceil(sx1));xx++){
-        if(xx<cw&&yy<chh){const q=yy*cw+xx;s+=g[q];n++;if(hasC){sr+=data[q*4];sg+=data[q*4+1];sb+=data[q*4+2]}}}
+        if(xx>=0&&yy>=0&&xx<cw&&yy<chh){const q=yy*cw+xx;s+=g[q];n++;if(hasC){sr+=data[q*4];sg+=data[q*4+1];sb+=data[q*4+2]}}}
     px[y*dw+x]=n?s/n:255;
     if(hasC){const i=y*dw+x;cR[i]=n?sr/n:255;cG[i]=n?sg/n:255;cB[i]=n?sb/n:255}
   }
@@ -540,8 +568,8 @@ function braille(){
   gp.forEach((r,ry)=>r.forEach((b,cn)=>{if(b&&useC){const cc=origAt(cn,ry);pg.fillStyle=cc?rgb(adj(cc)):th2[1]}if(b)bx.forEach(d=>{if(b&d[2]){pg.beginPath();pg.arc(mg+(cn*2+d[0]+.5)*P,mg+(ry*4+d[1]+.5)*P,P*.4,0,6.3);pg.fill()}})}));
   const tx=$('pmode').value==='text';o.classList.toggle('hid',!tx);pc.classList.toggle('hid',tx);
 }
-['w','th','br','co','dith','blank','inv','trim','flipx','flipy','trail','border','fs','theme','pmode'].forEach(i=>$(i).addEventListener('input',()=>{
-  ['w','th','br','co','fs'].forEach(k=>$(k+'V').textContent=$(k).value);braille();}));
+['w','th','br','co','dith','blank','inv','trim','flipx','flipy','trail','border','fs','theme','pmode','smooth','smv'].forEach(i=>$(i).addEventListener('input',()=>{
+  ['w','th','br','co','fs','smv'].forEach(k=>$(k+'V').textContent=$(k).value);$('smoothRow').classList.toggle('hid',!$('smooth').checked);braille();}));
 /* ---------- Step 3: gradient / .tfx (24-bit ANSI truecolor) ---------- */
 const h2r=h=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return[(n>>16)&255,(n>>8)&255,n&255]};
 const okHex=v=>/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v);
@@ -1220,5 +1248,5 @@ document.fonts.ready.then(()=>{draw();PRE.forEach(p=>paintGrid(p.thumb,p,640,440
 setInterval(()=>{if(editMode&&step===3)grad()},530);
 })();
 </script>
-<script src="putty.js?v=20261215"></script>
+<script src="putty.js?v=20261216"></script>
 </body></html>
